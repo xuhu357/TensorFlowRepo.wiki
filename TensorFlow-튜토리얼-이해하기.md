@@ -47,5 +47,30 @@ batch_size를 -1로 설정해주면, 동적으로 그 수를 결정해준다고 
 Conv Layer를 거친후, 
 output tensor 는 [batch_size, 28, 28, 32] 이런형태로 다음 Layer에 전달된다.
 
+## Pooling Layer
+inputs: input tensor([batch_size, img_width, img_height, channels])
+pool_size: size of max pooling filters [width, height]
+strides : stride
+
+Pooling Layer를 거친후,
+output tensor는 [batch_size, 14, 14, 32]로 변한다, width, height 50%씩 줄어듬
+
+## Convolutional Layer2 and Pooling Layer2
+두번째 conv layer와 pooling layer를 현재까지 만들어진 conv + pooling layer에 붙이려고 하면, 마찬가지로 conv2d()와 max_pooling2d()를 사용하면 된다. 
+
+Conv Layer2에서는, 
+* 64개의 5x5 필터를 사용 
+* ReLu를 활성화 함수로 사용
+* Padding은 same으로 사용. 
+여기까지 오게 되면, output tensor는 [batch_size, 14, 14, 64]로 됨. 
+
+Pooling Layer2에서는, 
+* Pooling Layer1과 마찬가지로 2x2 max pooling filter를 사용하고 stride도 마찬가지로 2로 설정.
+여기까지 오게 되면, output tensor는 [batch_size, 7, 7, 64]로 됨.
+
+
+  
+
+
 
 
