@@ -38,11 +38,12 @@ channels: sample 이미지의 색상채널, 여기서는 흑백이미지(1), RGB
 batch_size를 -1로 설정해주면, 동적으로 그 수를 결정해준다고 함. fix하고 싶다면, fix하고 싶은 숫자로 설정하면 됨.
 
 ## Conv Layer
-inputs: 입력
-filters: 필터의 갯수
-kernel_size: 필터의 크기
-padding: valid / same, input과 output이 같게 하는게 목적이라면, same을 선택하면 됨.
-activation: 활성화 함수, 
+* inputs: 입력
+* filters: 필터의 갯수
+* kernel_size: 필터의 크기
+* padding: valid / same, input과 output이 같게 하는게 목적이라면, same을 선택하면 됨.
+* activation: 활성화 함수
+
 Conv Layer를 거친후, 
 output tensor 는 [batch_size, 28, 28, 32] 이런형태로 다음 Layer에 전달된다.
 
