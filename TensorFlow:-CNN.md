@@ -5,7 +5,7 @@
 본문에서는 윗 링크의 내용을 이해하는 차원에서 정리를 하려고 한다. 
 TF layers를 이용해서 어떻게 CNN을 만드는 과정을 하나하나씩 파헤쳐보자. 
 
-일단, 데이터셋 설명부터, MNIST dataset은 60,000장의 이미지로 구성. (28x28, 0~9로 이루어진 이미지)
+일단, 데이터셋 설명부터, MNIST dataset은 65,000장의 이미지로 구성. (28x28, 0~9로 이루어진 이미지)
 
 CNN은 3개의 컴포넌트로 구성.
 1. Conv Layer: 일반적으로 ReLU함수를 activate 함수로 사용함. 
@@ -177,6 +177,81 @@ Dictionary형태로 evaluation metric을 설정. accuracy를 사용하겠는데,
     `mode=mode, loss=loss, eval_metric_ops=eval_metric_ops)`
 
 ## Training and Evaluating the CNN MNIST Classifier
+네트워크 모델 설계가 끝났으니, 이젠 데이터를 넣고 학습 및 평가를 진행하자. 
+
+### Training data를 로딩하기.
+코드는 아래와 같다. 
+
+`mnist = tf.contrib.learn.datasets.load_dataset("mnist")`
+
+mnist에서 training data와 eval data를 추출
+
+`train_data = mnist.train.images # Returns np.array`
+`train_labels = np.asarray(mnist.train.labels, dtype=np.int32)`
+`eval_data = mnist.test.images # Returns np.array`
+`eval_labels = np.asarray(mnist.test.labels, dtype=np.int32)`
+
+55,000 장의 이미지로 training하고, 10,000 장의 이미지로 평가를 할 것이다. 
+
+## Create the Estimator
+평가를 진행할 수 있도록 Estimator에게 알려주자. 
+
+`mnist_classifier = tf.estimator.Estimator(`
+    `model_fn=cnn_model_fn, model_dir="/tmp/mnist_convnet_model")`
+
+* model_fn은 평가에 참가할 model.
+* model_dir는 model data가 저장된 디렉토리를 말한다. 
+
+## Set up a Logging Hook
+CNN이 순식간에 학습이나 평가가 완료 된다면, 참 좋을텐데, 아쉽게도 그렇지 못하다. 
+그래서 중간중간에 log를 찍을 필요가 있다. Predictions에서 softmax를 거친후 생기는 정보를 logging하는 것이 필요하다. 
+TF에서는 tf.train.LoggingTensorHook 을 사용해서 위에서 설명한 작업을 이룰 수 있다. 
+코드는 아래와 같다. 
+
+`tensors_to_log = {"probabilities": "softmax_tensor"}`
+
+이 코드는 내가 로깅하고 싶은 것이 softmax_tensor를 probabilities라는 key로 기록하겠다는 말이다. 
+ 
+`logging_hook = tf.train.LoggingTensorHook(`
+      `tensors=tensors_to_log, every_n_iter=50)`
+
+* every_n_iter는 매 50번마다 기록하겠다는 뜻이다. 
+
+여기까지면, 모든 준비는 거의 끝이다. 이제 남은 부분은 Training시키고 Evaluate 해보는 것이다. 
+
+## Train the model
+1. Training function을 정의하기
+
+`train_input_fn = tf.estimator.inputs.numpy_input_fn(`
+    `x={"x": train_data},`
+    `y=train_labels,`
+    `batch_size=100,`
+    `num_epochs=None,`
+    `shuffle=True)`
+
+2. 정의된 training function을 기준으로 학습을 진행하기.
+
+`mnist_classifier.train(`
+    `input_fn=train_input_fn,`
+    `steps=20000,`
+    `hooks=[logging_hook])`
+
+따로 더 설명이 필요한 부분이 없을 것 같아서, 평가로 이동~~
+
+## Evaluate the Model
+평가 부분은 학습 부분이랑 크게 다르지 않다. 다르다면, 입력 데이터가 다르고 num_epochs 가 1, 그리고 shuffle이 필요하지 않으므로 False라는 점이 다르다. 
+
+`eval_input_fn = tf.estimator.inputs.numpy_input_fn(`
+    `x={"x": eval_data},`
+    `y=eval_labels,`
+    `num_epochs=1,`
+    `shuffle=False)`
+`eval_results = mnist_classifier.evaluate(input_fn=eval_input_fn)`
+
+## Run the Model
+Model 설계가 모두 끝났다. 
+이젠 돌리면 끝~. 
+
 
 
 
